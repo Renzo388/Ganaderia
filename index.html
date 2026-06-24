@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestión Ganadera</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F5F2ED;color:#1a1a1a;font-size:15px}
+header{background:#2C4A1E;color:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}
+header h1{font-size:18px;font-weight:600;letter-spacing:-0.3px}
+header span{font-size:12px;opacity:0.7;margin-left:auto}
+.tabs{display:flex;background:#fff;border-bottom:1px solid #E5E0D8;overflow-x:auto;position:sticky;top:57px;z-index:99}
+.tab{flex:1;min-width:80px;padding:14px 8px;text-align:center;font-size:12px;font-weight:500;color:#888;border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.active{color:#2C4A1E;border-bottom-color:#2C4A1E}
+.tab svg{display:block;margin:0 auto 4px;width:20px;height:20px}
+.section{display:none;padding:16px}
+.section.visible{display:block}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.metric-card{background:#fff;border-radius:12px;padding:14px;text-align:center;border:1px solid #E5E0D8}
+.metric-val{font-size:22px;font-weight:600;color:#2C4A1E}
+.metric-lbl{font-size:11px;color:#888;margin-top:3px}
+.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;border:1px solid #E5E0D8}
+.card-title{font-size:14px;font-weight:600;margin-bottom:12px;color:#2C4A1E}
+.form-group{margin-bottom:10px}
+.form-group label{font-size:12px;color:#666;display:block;margin-bottom:4px}
+.form-group input,.form-group select{width:100%;padding:10px 12px;border:1px solid #D5D0C8;border-radius:8px;font-size:14px;background:#fff;color:#1a1a1a;-webkit-appearance:none}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:#2C4A1E}
+.btn-primary{width:100%;padding:12px;background:#2C4A1E;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;margin-top:4px}
+.btn-primary:active{background:#1e3314}
+.animal-item,.fin-item,.san-item{background:#fff;border-radius:10px;padding:12px 14px;margin-bottom:8px;border:1px solid #E5E0D8;display:flex;align-items:center;gap:10px}
+.item-icon{width:38px;height:38px;border-radius:50%;background:#EAF2E0;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.item-body{flex:1;min-width:0}
+.item-title{font-size:14px;font-weight:600;color:#1a1a1a}
+.item-sub{font-size:12px;color:#888;margin-top:2px}
+.item-right{text-align:right;flex-shrink:0}
+.btn-del{background:none;border:none;color:#ccc;font-size:20px;cursor:pointer;padding:4px;line-height:1}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.badge-ok{background:#EAF2E0;color:#2C4A1E}
+.badge-pen{background:#FFF3CD;color:#856404}
+.badge-bad{background:#FEE2E2;color:#991B1B}
+.badge-ing{background:#EAF2E0;color:#2C4A1E}
+.badge-cos{background:#FEE2E2;color:#991B1B}
+.empty{text-align:center;padding:32px 16px;color:#aaa;font-size:14px}
+.chart-wrap{position:relative;height:200px;margin-top:8px}
+.section-label{font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.5px;margin:16px 0 8px}
+.result-pos{color:#2C4A1E;font-size:18px;font-weight:600}
+.result-neg{color:#991B1B;font-size:18px;font-weight:600}
+</style>
+</head>
+<body>
+
+<header>
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+  <h1>Gestión Ganadera</h1>
+  <span id="fecha-hoy"></span>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('dashboard',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    Inicio
+  </button>
+  <button class="tab" onclick="showTab('hacienda',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    Hacienda
+  </button>
+  <button class="tab" onclick="showTab('finanzas',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+    Finanzas
+  </button>
+  <button class="tab" onclick="showTab('sanidad',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+    Sanidad
+  </button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="tab-dashboard" class="section visible">
+  <div class="metric-grid" id="dash-metrics"></div>
+  <div class="card">
+    <div class="card-title">Hacienda por categoría</div>
+    <div class="chart-wrap"><canvas id="chart-cat" role="img" aria-label="Hacienda por categoría"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Resultado financiero</div>
+    <div class="chart-wrap"><canvas id="chart-fin" role="img" aria-label="Resultado financiero"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title">⚠️ Próximas vacunaciones</div>
+    <div id="dash-vacunas"></div>
+  </div>
+</div>
+
+<!-- HACIENDA -->
+<div id="tab-hacienda" class="section">
+  <div class="card">
+    <div class="card-title">Registrar animal</div>
+    <div class="form-group"><label>N° caravana</label><input id="h-caravana" placeholder="Ej: A001"></div>
+    <div class="form-group"><label>Categoría</label>
+      <select id="h-categoria"><option>Vaca</option><option>Toro</option><option>Ternero</option><option>Ternera</option><option>Vaquillona</option><option>Novillo</option></select>
+    </div>
+    <div class="form-group"><label>Raza</label><input id="h-raza" placeholder="Ej: Angus"></div>
+    <div class="form-group"><label>Peso (kg)</label><input id="h-peso" type="number" placeholder="Ej: 320"></div>
+    <div class="form-group"><label>Lote / Potrero</label><input id="h-lote" placeholder="Ej: Lote 1"></div>
+    <button class="btn-primary" onclick="addAnimal()">+ Agregar animal</button>
+  </div>
+  <div class="section-label">Animales registrados (<span id="h-count">0</span>)</div>
+  <div id="hacienda-list"></div>
+</div>
+
+<!-- FINANZAS -->
+<div id="tab-finanzas" class="section">
+  <div class="card">
+    <div class="card-title">Registrar movimiento</div>
+    <div class="form-group"><label>Tipo</label>
+      <select id="f-tipo"><option>Ingreso</option><option>Costo</option></select>
+    </div>
+    <div class="form-group"><label>Categoría</label>
+      <select id="f-categoria"><option>Venta de hacienda</option><option>Venta de leche</option><option>Subsidio</option><option>Alimentación</option><option>Sanidad</option><option>Personal</option><option>Flete</option><option>Otro</option></select>
+    </div>
+    <div class="form-group"><label>Descripción</label><input id="f-desc" placeholder="Ej: Venta 5 novillos"></div>
+    <div class="form-group"><label>Monto ($)</label><input id="f-monto" type="number" placeholder="Ej: 850000"></div>
+    <div class="form-group"><label>Fecha</label><input id="f-fecha" type="date"></div>
+    <button class="btn-primary" onclick="addFinanza()">+ Agregar movimiento</button>
+  </div>
+  <div class="metric-grid" id="fin-metrics"></div>
+  <div class="section-label">Movimientos</div>
+  <div id="finanzas-list"></div>
+</div>
+
+<!-- SANIDAD -->
+<div id="tab-sanidad" class="section">
+  <div class="card">
+    <div class="card-title">Registrar evento sanitario</div>
+    <div class="form-group"><label>N° caravana</label><input id="s-caravana" placeholder="Ej: A001"></div>
+    <div class="form-group"><label>Tipo</label>
+      <select id="s-tipo"><option>Vacuna</option><option>Tratamiento</option><option>Desparasitación</option><option>Control</option></select>
+    </div>
+    <div class="form-group"><label>Producto / Vacuna</label><input id="s-producto" placeholder="Ej: Aftosa"></div>
+    <div class="form-group"><label>Fecha aplicación</label><input id="s-fecha" type="date"></div>
+    <div class="form-group"><label>Próxima fecha</label><input id="s-proxima" type="date"></div>
+    <div class="form-group"><label>Observaciones</label><input id="s-obs" placeholder="Opcional"></div>
+    <button class="btn-primary" onclick="addSanidad()">+ Registrar evento</button>
+  </div>
+  <div class="section-label">Historial sanitario</div>
+  <div id="sanidad-list"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+document.getElementById('fecha-hoy').textContent = new Date().toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'});
+document.getElementById('f-fecha').valueAsDate = new Date();
+document.getElementById('s-fecha').valueAsDate = new Date();
+
+let hacienda = [
+  {caravana:"A001",categoria:"Vaca",raza:"Angus",peso:480,lote:"Lote 1"},
+  {caravana:"A002",categoria:"Novillo",raza:"Hereford",peso:320,lote:"Lote 2"},
+  {caravana:"A003",categoria:"Ternero",raza:"Angus",peso:180,lote:"Lote 1"},
+  {caravana:"A004",categoria:"Vaquillona",raza:"Bradford",peso:290,lote:"Lote 3"},
+];
+let finanzas = [
+  {tipo:"Ingreso",categoria:"Venta de hacienda",desc:"Venta 5 novillos",monto:850000,fecha:"2026-06-01"},
+  {tipo:"Costo",categoria:"Alimentación",desc:"Fardos de pasto",monto:120000,fecha:"2026-06-05"},
+  {tipo:"Costo",categoria:"Sanidad",desc:"Vacunas aftosa",monto:45000,fecha:"2026-06-10"},
+  {tipo:"Ingreso",categoria:"Venta de leche",desc:"Leche junio",monto:230000,fecha:"2026-06-15"},
+];
+let sanidad = [
+  {caravana:"A001",tipo:"Vacuna",producto:"Aftosa",fecha:"2026-05-15",proxima:"2026-11-15",obs:""},
+  {caravana:"A002",tipo:"Desparasitación",producto:"Ivermectina",fecha:"2026-06-01",proxima:"2026-09-01",obs:"Dosis doble"},
+  {caravana:"A003",tipo:"Vacuna",producto:"Brucelosis",fecha:"2026-06-20",proxima:"2027-06-20",obs:""},
+];
+
+const EMOJIS = {Vaca:"🐄",Toro:"🐂",Ternero:"🐃",Ternera:"🐃",Vaquillona:"🐄",Novillo:"🐂"};
+
+function showTab(id, btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('visible'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('visible');
+  btn.classList.add('active');
+  if(id==='dashboard') renderDashboard();
+}
+
+function renderHacienda(){
+  const list = document.getElementById('hacienda-list');
+  document.getElementById('h-count').textContent = hacienda.length;
+  if(!hacienda.length){list.innerHTML='<div class="empty">Sin animales registrados</div>';return;}
+  list.innerHTML = hacienda.map((a,i)=>`
+    <div class="animal-item">
+      <div class="item-icon">${EMOJIS[a.categoria]||'🐄'}</div>
+      <div class="item-body">
+        <div class="item-title">${a.caravana} — ${a.categoria}</div>
+        <div class="item-sub">${a.raza} · ${a.peso} kg · ${a.lote}</div>
+      </div>
+      <button class="btn-del" onclick="delAnimal(${i})">×</button>
+    </div>`).join('');
+}
+
+function addAnimal(){
+  const c=document.getElementById('h-caravana').value.trim();
+  if(!c){alert('Ingresá el número de caravana');return;}
+  hacienda.push({
+    caravana:c,
+    categoria:document.getElementById('h-categoria').value,
+    raza:document.getElementById('h-raza').value||'Sin especificar',
+    peso:parseFloat(document.getElementById('h-peso').value)||0,
+    lote:document.getElementById('h-lote').value||'Sin asignar'
+  });
+  ['h-caravana','h-raza','h-peso','h-lote'].forEach(id=>document.getElementById(id).value='');
+  renderHacienda();
+}
+function delAnimal(i){if(confirm('¿Eliminar este animal?')){hacienda.splice(i,1);renderHacienda();}}
+
+function renderFinanzas(){
+  const list = document.getElementById('finanzas-list');
+  const ingresos=finanzas.filter(f=>f.tipo==='Ingreso').reduce((a,f)=>a+f.monto,0);
+  const costos=finanzas.filter(f=>f.tipo==='Costo').reduce((a,f)=>a+f.monto,0);
+  const res=ingresos-costos;
+  document.getElementById('fin-metrics').innerHTML=`
+    <div class="metric-card"><div class="metric-val" style="color:#2C4A1E">$${ingresos.toLocaleString('es-AR')}</div><div class="metric-lbl">Ingresos</div></div>
+    <div class="metric-card"><div class="metric-val" style="color:#991B1B">$${costos.toLocaleString('es-AR')}</div><div class="metric-lbl">Costos</div></div>
+    <div class="metric-card" style="grid-column:span 2"><div class="${res>=0?'result-pos':'result-neg'}">$${res.toLocaleString('es-AR')}</div><div class="metric-lbl">Resultado neto</div></div>
+  `;
+  if(!finanzas.length){list.innerHTML='<div class="empty">Sin movimientos registrados</div>';return;}
+  list.innerHTML=[...finanzas].reverse().map((f,i)=>{
+    const ri=finanzas.length-1-i;
+    return `<div class="fin-item">
+      <div class="item-icon">${f.tipo==='Ingreso'?'💰':'📤'}</div>
+      <div class="item-body">
+        <div class="item-title">${f.desc}</div>
+        <div class="item-sub">${f.categoria} · ${f.fecha}</div>
+      </div>
+      <div class="item-right">
+        <div style="font-weight:600;color:${f.tipo==='Ingreso'?'#2C4A1E':'#991B1B'}">
+          ${f.tipo==='Ingreso'?'+':'-'}$${f.monto.toLocaleString('es-AR')}
+        </div>
+        <button class="btn-del" onclick="delFinanza(${ri})">×</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function addFinanza(){
+  const m=document.getElementById('f-monto').value;
+  if(!m){alert('Ingresá el monto');return;}
+  finanzas.push({
+    tipo:document.getElementById('f-tipo').value,
+    categoria:document.getElementById('f-categoria').value,
+    desc:document.getElementById('f-desc').value||'Sin descripción',
+    monto:parseFloat(m),
+    fecha:document.getElementById('f-fecha').value||new Date().toISOString().slice(0,10)
+  });
+  ['f-desc','f-monto'].forEach(id=>document.getElementById(id).value='');
+  renderFinanzas();
+}
+function delFinanza(i){if(confirm('¿Eliminar este movimiento?')){finanzas.splice(i,1);renderFinanzas();}}
+
+function renderSanidad(){
+  const list=document.getElementById('sanidad-list');
+  const hoy=new Date();
+  if(!sanidad.length){list.innerHTML='<div class="empty">Sin eventos sanitarios</div>';return;}
+  list.innerHTML=[...sanidad].reverse().map((s,i)=>{
+    const ri=sanidad.length-1-i;
+    const prox=new Date(s.proxima);
+    const dias=s.proxima?Math.ceil((prox-hoy)/(1000*60*60*24)):null;
+    let badge='';
+    if(dias===null) badge='<span class="badge badge-ok">Sin próxima</span>';
+    else if(dias<0) badge='<span class="badge badge-bad">Vencido</span>';
+    else if(dias<=30) badge=`<span class="badge badge-pen">En ${dias} días</span>`;
+    else badge='<span class="badge badge-ok">Al día</span>';
+    return `<div class="san-item">
+      <div class="item-icon">💉</div>
+      <div class="item-body">
+        <div class="item-title">${s.caravana} — ${s.producto}</div>
+        <div class="item-sub">${s.tipo} · ${s.fecha}${s.obs?' · '+s.obs:''}</div>
+      </div>
+      <div class="item-right">
+        ${badge}
+        <button class="btn-del" onclick="delSanidad(${ri})" style="display:block;margin-top:4px">×</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function addSanidad(){
+  const p=document.getElementById('s-producto').value.trim();
+  if(!p){alert('Ingresá el producto o vacuna');return;}
+  sanidad.push({
+    caravana:document.getElementById('s-caravana').value||'General',
+    tipo:document.getElementById('s-tipo').value,
+    producto:p,
+    fecha:document.getElementById('s-fecha').value||new Date().toISOString().slice(0,10),
+    proxima:document.getElementById('s-proxima').value||'',
+    obs:document.getElementById('s-obs').value||''
+  });
+  ['s-caravana','s-producto','s-proxima','s-obs'].forEach(id=>document.getElementById(id).value='');
+  renderSanidad();
+}
+function delSanidad(i){if(confirm('¿Eliminar este evento?')){sanidad.splice(i,1);renderSanidad();}}
+
+let chartCat=null,chartFin=null;
+function renderDashboard(){
+  const ingresos=finanzas.filter(f=>f.tipo==='Ingreso').reduce((a,f)=>a+f.monto,0);
+  const costos=finanzas.filter(f=>f.tipo==='Costo').reduce((a,f)=>a+f.monto,0);
+  const pesoTotal=hacienda.reduce((a,h)=>a+h.peso,0);
+  document.getElementById('dash-metrics').innerHTML=`
+    <div class="metric-card"><div class="metric-val">${hacienda.length}</div><div class="metric-lbl">Cabezas</div></div>
+    <div class="metric-card"><div class="metric-val">${hacienda.length?Math.round(pesoTotal/hacienda.length):0} kg</div><div class="metric-lbl">Peso promedio</div></div>
+    <div class="metric-card"><div class="metric-val" style="color:#2C4A1E">$${ingresos.toLocaleString('es-AR')}</div><div class="metric-lbl">Ingresos</div></div>
+    <div class="metric-card"><div class="metric-val" style="color:${ingresos-costos>=0?'#2C4A1E':'#991B1B'}">$${(ingresos-costos).toLocaleString('es-AR')}</div><div class="metric-lbl">Resultado</div></div>
+  `;
+  const cats={};
+  hacienda.forEach(h=>cats[h.categoria]=(cats[h.categoria]||0)+1);
+  if(chartCat) chartCat.destroy();
+  chartCat=new Chart(document.getElementById('chart-cat'),{
+    type:'doughnut',
+    data:{labels:Object.keys(cats),datasets:[{data:Object.values(cats),backgroundColor:['#2C4A1E','#4A7C2E','#7CB55A','#A8D48A','#C8E8B0','#E0F2D0'],borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:11},boxWidth:10}}}}
+  });
+  if(chartFin) chartFin.destroy();
+  chartFin=new Chart(document.getElementById('chart-fin'),{
+    type:'bar',
+    data:{labels:['Ingresos','Costos','Resultado'],datasets:[{data:[ingresos,costos,ingresos-costos],backgroundColor:['#2C4A1E','#991B1B',ingresos-costos>=0?'#2C4A1E':'#991B1B'],borderWidth:0,borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'$'+Math.round(v).toLocaleString('es-AR')}}}}
+  });
+  const hoy=new Date();
+  const proximas=sanidad.filter(s=>{
+    if(!s.proxima) return false;
+    return Math.ceil((new Date(s.proxima)-hoy)/(1000*60*60*24))<=30;
+  });
+  const vac=document.getElementById('dash-vacunas');
+  if(!proximas.length){vac.innerHTML='<div class="empty">Sin vencimientos próximos</div>';return;}
+  vac.innerHTML=proximas.map(s=>{
+    const dias=Math.ceil((new Date(s.proxima)-hoy)/(1000*60*60*24));
+    return `<div class="san-item">
+      <div class="item-icon">💉</div>
+      <div class="item-body"><div class="item-title">${s.caravana} — ${s.producto}</div><div class="item-sub">${s.proxima}</div></div>
+      <div class="item-right">${dias<0?'<span class="badge badge-bad">Vencido</span>':`<span class="badge badge-pen">En ${dias} días</span>`}</div>
+    </div>`;
+  }).join('');
+}
+
+renderHacienda();
+renderFinanzas();
+renderSanidad();
+renderDashboard();
+</script>
+</body>
+</html>
